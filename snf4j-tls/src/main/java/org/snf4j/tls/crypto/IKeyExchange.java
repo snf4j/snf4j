@@ -1,7 +1,7 @@
 /*
  * -------------------------------- MIT License --------------------------------
  * 
- * Copyright (c) 2022-2023 SNF4J contributors
+ * Copyright (c) 2022-2027 SNF4J contributors
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -25,8 +25,7 @@
  */
 package org.snf4j.tls.crypto;
 
-import java.security.InvalidAlgorithmParameterException;
-import java.security.InvalidKeyException;
+import java.security.GeneralSecurityException;
 import java.security.KeyPair;
 import java.security.NoSuchAlgorithmException;
 import java.security.PrivateKey;
@@ -39,7 +38,11 @@ public interface IKeyExchange {
 	
 	boolean isImplemented();
 	
-	byte[] generateSecret(PrivateKey privateKey, PublicKey publicKey, SecureRandom random) throws NoSuchAlgorithmException, InvalidKeyException;
+	byte[] generateSecret(PrivateKey privateKey, PublicKey publicKey, SecureRandom random) throws NoSuchAlgorithmException, GeneralSecurityException;
 	
-	KeyPair generateKeyPair(SecureRandom random) throws NoSuchAlgorithmException, InvalidAlgorithmParameterException;
+	KeyPair generateKeyPair(SecureRandom random) throws NoSuchAlgorithmException, GeneralSecurityException;
+
+	default KeyPair generateKeyPair(PublicKey publicKey, SecureRandom random) throws NoSuchAlgorithmException, GeneralSecurityException {
+		return generateKeyPair(random);
+	}
 }

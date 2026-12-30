@@ -1,7 +1,7 @@
 /*
  * -------------------------------- MIT License --------------------------------
  * 
- * Copyright (c) 2022-2023 SNF4J contributors
+ * Copyright (c) 2022-2027 SNF4J contributors
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -117,7 +117,11 @@ public class ECNamedGroupSpecTest extends ExtensionTest {
 	@Test
 	public void testGetDataLength() {
 		ECNamedGroupSpec spec = new ECNamedGroupSpec(ECKeyExchange.SECP256R1, 32);
-		assertEquals(65, spec.getDataLength());
+		assertEquals(65, spec.getDataLength(true));
+		assertEquals(65, spec.getDataLength(false));
+		spec = new ECNamedGroupSpec(ECKeyExchange.SECP384R1, 48);
+		assertEquals(97, spec.getDataLength(true));
+		assertEquals(97, spec.getDataLength(false));
 	}
 	
 	@Test
@@ -127,7 +131,7 @@ public class ECNamedGroupSpecTest extends ExtensionTest {
 		
 		spec.getData(buffer, kp1.getPublic());
 		byte[] data = buffer();
-		ParsedKey pk = spec.parse(ByteBufferArray.wrap(array(data,0)), data.length);
+		ParsedKey pk = spec.parse(ByteBufferArray.wrap(array(data,0)), data.length, true);
 		assertEquals(kp1.getPublic(), spec.generateKey(pk));
 		assertTrue(spec.isImplemented());
 		
@@ -135,7 +139,7 @@ public class ECNamedGroupSpecTest extends ExtensionTest {
 
 	void assertFailure(ECNamedGroupSpec spec, byte[] data, int remaining, AlertDescription desc, String message) {
 		try {
-			ParsedKey key = spec.parse(ByteBufferArray.wrap(array(data,0)), remaining);
+			ParsedKey key = spec.parse(ByteBufferArray.wrap(array(data,0)), remaining, true);
 			spec.generateKey(key);
 			fail();
 		} catch (Alert e) {

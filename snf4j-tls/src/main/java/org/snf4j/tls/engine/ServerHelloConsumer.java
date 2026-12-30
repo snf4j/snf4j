@@ -1,7 +1,7 @@
 /*
  * -------------------------------- MIT License --------------------------------
  * 
- * Copyright (c) 2022-2024 SNF4J contributors
+ * Copyright (c) 2022-2027 SNF4J contributors
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -470,7 +470,7 @@ public class ServerHelloConsumer implements IHandshakeConsumer {
 			IClientHello clientHello = state.getRetainedHandshake();
 			List<IExtension> extensions = clientHello.getExtensions();
 			int size = extensions.size();
-			KeyShareEntry entry = new KeyShareEntry(namedGroup, pair.getPublic());
+			KeyShareEntry entry = new KeyShareEntry(namedGroup, pair.getPublic(), true);
 			boolean keyShareFound = false;
 			
 			state.addPrivateKey(namedGroup, pair.getPrivate());

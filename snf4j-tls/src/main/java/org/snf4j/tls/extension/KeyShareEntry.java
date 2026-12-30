@@ -1,7 +1,7 @@
 /*
  * -------------------------------- MIT License --------------------------------
  * 
- * Copyright (c) 2022-2023 SNF4J contributors
+ * Copyright (c) 2022-2027 SNF4J contributors
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -40,31 +40,36 @@ public class KeyShareEntry {
 	
 	private final byte[] rawKey;
 	
-	public KeyShareEntry(NamedGroup namedGroup, PublicKey key) {
+	private final boolean client;
+	
+	public KeyShareEntry(NamedGroup namedGroup, PublicKey key, boolean client) {
 		Args.checkNull(namedGroup, "namedGroup");
 		Args.checkNull(key, "key");
 		this.namedGroup = namedGroup;
 		this.key = key;
 		parsedKey = null;
 		rawKey = null;
+		this.client = client;
 	}
 
-	public KeyShareEntry(NamedGroup namedGroup, ParsedKey parsedKey) {
+	public KeyShareEntry(NamedGroup namedGroup, ParsedKey parsedKey, boolean client) {
 		Args.checkNull(namedGroup, "namedGroup");
 		Args.checkNull(parsedKey, "parsedKey");
 		this.namedGroup = namedGroup;
 		key = null;
 		this.parsedKey = parsedKey;
 		rawKey = null;
+		this.client = client;
 	}
 	
-	public KeyShareEntry(NamedGroup namedGroup, byte[] rawKey) {
+	public KeyShareEntry(NamedGroup namedGroup, byte[] rawKey, boolean client) {
 		Args.checkNull(namedGroup, "namedGroup");
 		Args.checkNull(rawKey, "rawKey");
 		this.namedGroup = namedGroup;
 		key = null;
 		parsedKey = null;
 		this.rawKey = rawKey;
+		this.client = client;
 	}
 
 	public NamedGroup getNamedGroup() {
@@ -83,13 +88,17 @@ public class KeyShareEntry {
 		return rawKey;
 	}
 	
+	public boolean isClient() {
+		return client;
+	}
+	
 	public int getDataLength() {
-		return 2 + 2 + namedGroup.spec().getDataLength();
+		return 2 + 2 + namedGroup.spec().getDataLength(client);
 	}
 	
 	public void getData(ByteBuffer buffer) {
 		buffer.putShort((short) namedGroup.value());
-		buffer.putShort((short) namedGroup.spec().getDataLength());
+		buffer.putShort((short) namedGroup.spec().getDataLength(client));
 		if (key != null) {
 			namedGroup.spec().getData(buffer, key);
 		}

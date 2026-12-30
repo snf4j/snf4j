@@ -1,7 +1,7 @@
 /*
  * -------------------------------- MIT License --------------------------------
  * 
- * Copyright (c) 2022-2023 SNF4J contributors
+ * Copyright (c) 2022-2027 SNF4J contributors
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -57,8 +57,8 @@ public class XECNamedGroupSpec extends AbstractNamedGroupSpec {
 	}
 
 	@Override
-	public ParsedKey parse(ByteBufferArray srcs, int remaining) throws Alert {
-		if (remaining != getDataLength()) {
+	public ParsedKey parse(ByteBufferArray srcs, int remaining, boolean client) throws Alert {
+		if (remaining != getDataLength(client)) {
 			throw decodeError("XEC key exchange unexpected size");
 		}
 		
@@ -85,7 +85,7 @@ public class XECNamedGroupSpec extends AbstractNamedGroupSpec {
 	}
 	
 	@Override
-	public int getDataLength() {
+	public int getDataLength(boolean client) {
 		return contentLength;
 	}
 

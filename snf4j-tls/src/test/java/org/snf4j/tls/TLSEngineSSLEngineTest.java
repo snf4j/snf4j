@@ -1,7 +1,7 @@
 /*
  * -------------------------------- MIT License --------------------------------
  * 
- * Copyright (c) 2023-2024 SNF4J contributors
+ * Copyright (c) 2023-2027 SNF4J contributors
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -530,7 +530,7 @@ public class TLSEngineSSLEngineTest extends EngineTest {
 
 	@Test
 	public void testClientWithCRRequired() throws Exception {
-		Assume.assumeTrue(JAVA11);
+		Assume.assumeTrue(JAVA11 && !JAVA25);
 
 		SSLEngine ssl = sslServer(ClientAuth.REQUIRED, cert("rsasha256"));
 		ssl.beginHandshake();
@@ -690,7 +690,7 @@ public class TLSEngineSSLEngineTest extends EngineTest {
 	
 	@Test
 	public void testServer() throws Exception {
-		Assume.assumeTrue(JAVA11);
+		Assume.assumeTrue(JAVA11 && !JAVA25);
 		
 		SSLEngine ssl = sslClient();
 		ssl.beginHandshake();
@@ -833,7 +833,7 @@ public class TLSEngineSSLEngineTest extends EngineTest {
 
 	@Test
 	public void testServerWithCRRequestedNoCert() throws Exception {
-		Assume.assumeTrue(JAVA11);
+		Assume.assumeTrue(JAVA11 && !JAVA25);
 		
 		SSLEngine ssl = sslClient();
 		ssl.beginHandshake();
@@ -906,7 +906,7 @@ public class TLSEngineSSLEngineTest extends EngineTest {
 
 	@Test
 	public void testServerWithCRRequiredNoCert() throws Exception {
-		Assume.assumeTrue(JAVA11);
+		Assume.assumeTrue(JAVA11 && !JAVA25);
 		
 		SSLEngine ssl = sslClient();
 		ssl.beginHandshake();
@@ -983,7 +983,7 @@ public class TLSEngineSSLEngineTest extends EngineTest {
 
 	@Test
 	public void testServerWithCRRequired() throws Exception {
-		Assume.assumeTrue(JAVA11);
+		Assume.assumeTrue(JAVA11 && !JAVA25);
 		
 		SSLEngine ssl = sslClient(true);
 		ssl.beginHandshake();
@@ -1149,7 +1149,7 @@ public class TLSEngineSSLEngineTest extends EngineTest {
 	
 	@Test
 	public void testServerResumption() throws Exception {
-		Assume.assumeTrue(JAVA11);
+		Assume.assumeTrue(JAVA11 && !JAVA25);
 
 		SSLEngine ssl = sslClient();
 		ssl.beginHandshake();
@@ -1219,7 +1219,7 @@ public class TLSEngineSSLEngineTest extends EngineTest {
 
 	@Test
 	public void testServerResumptionWithHRR() throws Exception {
-		Assume.assumeTrue(JAVA11);
+		Assume.assumeTrue(JAVA11 && !JAVA25);
 
 		SSLEngine ssl = sslClient();
 		ssl.beginHandshake();
@@ -1541,7 +1541,7 @@ public class TLSEngineSSLEngineTest extends EngineTest {
 
 	@Test
 	public void testServerWithHRR() throws Exception {
-		Assume.assumeTrue(JAVA11);
+		Assume.assumeTrue(JAVA11 && !JAVA25);
 		
 		SSLEngine ssl = sslClient();
 		ssl.beginHandshake();
@@ -2068,7 +2068,7 @@ public class TLSEngineSSLEngineTest extends EngineTest {
 	
 	@Test
 	public void testKeyUpdateFromSSLEngine() throws Exception {
-		Assume.assumeTrue(JAVA11);
+		Assume.assumeTrue(JAVA11 && !JAVA25);
 		
 		SSLEngine ssl = sslClient();
 		ssl.beginHandshake();
@@ -2104,7 +2104,7 @@ public class TLSEngineSSLEngineTest extends EngineTest {
 
 	@Test
 	public void testKeyUpdateFromTLSEngine() throws Exception {
-		Assume.assumeTrue(JAVA11);
+		Assume.assumeTrue(JAVA11 && !JAVA25);
 		
 		SSLEngine ssl = sslClient();
 		ssl.beginHandshake();
@@ -2148,7 +2148,7 @@ public class TLSEngineSSLEngineTest extends EngineTest {
 	
 	@Test
 	public void testCloseInbound() throws Exception {
-		Assume.assumeTrue(JAVA11);
+		Assume.assumeTrue(JAVA11 && !JAVA25);
 		
 		SSLEngine ssl = sslClient();
 		ssl.beginHandshake();

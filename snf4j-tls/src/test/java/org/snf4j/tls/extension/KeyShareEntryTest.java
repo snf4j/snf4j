@@ -1,7 +1,7 @@
 /*
  * -------------------------------- MIT License --------------------------------
  * 
- * Copyright (c) 2023 SNF4J contributors
+ * Copyright (c) 2023-2027 SNF4J contributors
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -26,9 +26,13 @@
 package org.snf4j.tls.extension;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
-
+import static org.junit.Assert.assertTrue;
 import static org.snf4j.tls.extension.NamedGroup.X448;
+
+import java.security.PublicKey;
+
 import static org.snf4j.tls.extension.NamedGroup.X25519;
 import static org.snf4j.tls.extension.NamedGroup.SECP256R1;
 
@@ -36,17 +40,49 @@ import org.junit.Test;
 
 public class KeyShareEntryTest {
 
+	final static PublicKey PUBLIC_KEY = new PublicKey() {
+
+		private static final long serialVersionUID = 1L;
+
+		@Override
+		public String getAlgorithm() {
+			return null;
+		}
+
+		@Override
+		public String getFormat() {
+			return null;
+		}
+
+		@Override
+		public byte[] getEncoded() {
+			return null;
+		}
+	};
+
+	final static ParsedKey PARSED_KEY = new ParsedKey() {}; 
+	
 	static KeyShareEntry[] entries(NamedGroup... groups) {
 		KeyShareEntry[] entries = new KeyShareEntry[groups.length];
 		
 		for (int i=0; i<groups.length; ++i) {
-			entries[i] = new KeyShareEntry(groups[i], new byte[i]);
+			entries[i] = new KeyShareEntry(groups[i], new byte[i], true);
 		}
 		return entries;
 	}
 	
 	static NamedGroup[] groups(NamedGroup... groups) {
 		return groups;
+	}
+	
+	@Test
+	public void testIsClient() {
+		assertTrue(new KeyShareEntry(X448, PUBLIC_KEY, true).isClient());
+		assertFalse(new KeyShareEntry(X448, PUBLIC_KEY, false).isClient());
+		assertTrue(new KeyShareEntry(X448, PARSED_KEY, true).isClient());
+		assertFalse(new KeyShareEntry(X448, PARSED_KEY, false).isClient());
+		assertTrue(new KeyShareEntry(X448, new byte[0], true).isClient());
+		assertFalse(new KeyShareEntry(X448, new byte[0], false).isClient());
 	}
 	
 	@Test

@@ -1,7 +1,7 @@
 /*
  * -------------------------------- MIT License --------------------------------
  * 
- * Copyright (c) 2022-2023 SNF4J contributors
+ * Copyright (c) 2022-2027 SNF4J contributors
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -83,7 +83,7 @@ public class KeyShareExtension extends KnownExtension implements IKeyShareExtens
 						
 						remaining -= 4;
 						if (keyLen == remaining) {
-							return new KeyShareExtension(Mode.SERVER_HELLO, parseEntry(srcs, namedGrp, keyLen));
+							return new KeyShareExtension(Mode.SERVER_HELLO, parseEntry(srcs, namedGrp, keyLen, clientHello));
 						}
 					}
 				}
@@ -100,7 +100,7 @@ public class KeyShareExtension extends KnownExtension implements IKeyShareExtens
 
 							remaining -= 4;
 							if (keyLen <= remaining) {
-								entries.add(parseEntry(srcs, namedGrp, keyLen));
+								entries.add(parseEntry(srcs, namedGrp, keyLen, clientHello));
 								remaining -= keyLen;
 								if (remaining == 0) {
 									return new KeyShareExtension(Mode.CLIENT_HELLO, entries.toArray(new KeyShareEntry[entries.size()]));
@@ -116,14 +116,14 @@ public class KeyShareExtension extends KnownExtension implements IKeyShareExtens
 			throw decodeError("Inconsistent length");
 		}		
 		
-		private KeyShareEntry parseEntry(ByteBufferArray srcs, NamedGroup namedGrp, int keyLen) throws Alert {
+		private KeyShareEntry parseEntry(ByteBufferArray srcs, NamedGroup namedGrp, int keyLen, boolean client) throws Alert {
 			INamedGroupSpec spec = namedGrp.spec();
 
 			if (spec != null) {
 				if (spec.isImplemented()) {
-					return new KeyShareEntry(namedGrp, spec.parse(srcs, keyLen));
+					return new KeyShareEntry(namedGrp, spec.parse(srcs, keyLen, client), client);
 				}
-				if (keyLen != spec.getDataLength()) {
+				if (keyLen != spec.getDataLength(client)) {
 					throw decodeError("Unexpected key_exchange length");
 				}
 			}
@@ -131,9 +131,17 @@ public class KeyShareExtension extends KnownExtension implements IKeyShareExtens
 			byte[] keyData = new byte[keyLen];
 			
 			srcs.get(keyData);
-			return new KeyShareEntry(namedGrp, keyData);
+			return new KeyShareEntry(namedGrp, keyData, client);
 		}
 	};
+	
+	private static void checkEntries(KeyShareEntry[] entries, boolean client) {
+		for (KeyShareEntry entry: entries) {
+			if (entry.isClient() != client) {
+				throw new IllegalArgumentException("unexpected client/server mode in entries");
+			}
+		}
+	}
 	
 	@SuppressWarnings("incomplete-switch")
 	public KeyShareExtension(Mode mode, KeyShareEntry... entries) {
@@ -145,6 +153,11 @@ public class KeyShareExtension extends KnownExtension implements IKeyShareExtens
 		
 		case SERVER_HELLO:
 			Args.checkFixed(entries, 1, "entries");
+			checkEntries(entries, false);
+			break;
+			
+		case CLIENT_HELLO:
+			checkEntries(entries, true);
 			break;
 		}
 		this.mode = mode;

@@ -1,7 +1,7 @@
 /*
  * -------------------------------- MIT License --------------------------------
  * 
- * Copyright (c) 2022 SNF4J contributors
+ * Copyright (c) 2022-2027 SNF4J contributors
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -48,8 +48,14 @@ public class NamedGroup extends IntConstant {
 	public static final NamedGroup FFDHE6144 = new NamedGroup("ffdhe6144",0x0103, DHNamedGroupSpec.FFDHE6144);
    
 	public static final NamedGroup FFDHE8192 = new NamedGroup("ffdhe8192",0x0104, DHNamedGroupSpec.FFDHE8192);
-    
-	private final static NamedGroup[] KNOWN = new NamedGroup[FFDHE8192.value()+1];
+
+	public static final NamedGroup MLKEM512 = new NamedGroup("mlkem512",0x0200, MLKEMNamedGroupSpec.MLKEM512);
+
+	public static final NamedGroup MLKEM768 = new NamedGroup("mlkem768",0x0201, MLKEMNamedGroupSpec.MLKEM768);
+
+	public static final NamedGroup MLKEM1024 = new NamedGroup("mlkem1024",0x0202, MLKEMNamedGroupSpec.MLKEM1024);
+	
+	private final static NamedGroup[] KNOWN = new NamedGroup[MLKEM1024.value()+1];
 	
 	private static void known(NamedGroup... knowns) {
 		for (NamedGroup known: knowns) {
@@ -68,7 +74,10 @@ public class NamedGroup extends IntConstant {
 				FFDHE3072,
 				FFDHE4096,
 				FFDHE6144,
-				FFDHE8192
+				FFDHE8192,
+				MLKEM512,
+				MLKEM768,
+				MLKEM1024
 				);
 	}	
 	

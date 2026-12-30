@@ -1,7 +1,7 @@
 /*
  * -------------------------------- MIT License --------------------------------
  * 
- * Copyright (c) 2022-2023 SNF4J contributors
+ * Copyright (c) 2022-2027 SNF4J contributors
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -31,6 +31,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 import static org.snf4j.tls.extension.IKeyShareExtension.Mode.CLIENT_HELLO;
@@ -75,6 +76,21 @@ public class KeyShareExtensionTest extends ExtensionTest {
 	}
 	
 	@Test
+	public void testInvalidEntries() {
+		ParsedKey key = new ParsedKey() {};
+		assertThrows(IllegalArgumentException.class, () -> new KeyShareExtension(CLIENT_HELLO, 
+				new KeyShareEntry(SECP256R1, key, false)));
+		assertThrows(IllegalArgumentException.class, () -> new KeyShareExtension(CLIENT_HELLO, 
+				new KeyShareEntry(SECP256R1, key, true),
+				new KeyShareEntry(SECP256R1, key, false)));
+		assertThrows(IllegalArgumentException.class, () -> new KeyShareExtension(SERVER_HELLO, 
+				new KeyShareEntry(SECP256R1, key, true)));
+		assertThrows(IllegalArgumentException.class, () -> new KeyShareExtension(SERVER_HELLO, 
+				new KeyShareEntry(SECP256R1, key, false),
+				new KeyShareEntry(SECP256R1, key, true)));
+	}
+	
+	@Test
 	public void testGetBytesForClientHello() throws Exception {
 		KeyShareExtension e = new KeyShareExtension(CLIENT_HELLO);
 		assertTrue(e.isKnown());
@@ -85,7 +101,7 @@ public class KeyShareExtensionTest extends ExtensionTest {
 		buffer.clear();
 		
 		KeyPair kp1 = ecKey(SECP256R1.name());
-		e = new KeyShareExtension(CLIENT_HELLO, new KeyShareEntry(SECP256R1, kp1.getPublic()));
+		e = new KeyShareExtension(CLIENT_HELLO, new KeyShareEntry(SECP256R1, kp1.getPublic(), true));
 		e.getBytes(buffer);
 		assertEquals(2+2+2+1+2*32, e.getDataLength());
 		assertNull(e.getNamedGroup());
@@ -99,7 +115,7 @@ public class KeyShareExtensionTest extends ExtensionTest {
 		buffer.clear();
 		
 		KeyPair kp2 = ecKey(SECP384R1.name());
-		e = new KeyShareExtension(CLIENT_HELLO, new KeyShareEntry(SECP256R1, kp1.getPublic()), new KeyShareEntry(SECP384R1, kp2.getPublic()));
+		e = new KeyShareExtension(CLIENT_HELLO, new KeyShareEntry(SECP256R1, kp1.getPublic(), true), new KeyShareEntry(SECP384R1, kp2.getPublic(), true));
 		e.getBytes(buffer);
 		assertEquals(2+2+2+1+2*32+2+2+1+2*48, e.getDataLength());
 		assertEquals(2, e.getEntries().length);
@@ -116,7 +132,7 @@ public class KeyShareExtensionTest extends ExtensionTest {
 		buffer.clear();
 
 		KeyPair kp3 = ecKey(SECP521R1.name());
-		e = new KeyShareExtension(CLIENT_HELLO, new KeyShareEntry(SECP521R1, kp3.getPublic()));
+		e = new KeyShareExtension(CLIENT_HELLO, new KeyShareEntry(SECP521R1, kp3.getPublic(), true));
 		e.getBytes(buffer);
 		assertEquals(2+2+2+1+2*66, e.getDataLength());
 		assertNull(e.getNamedGroup());
@@ -149,7 +165,7 @@ public class KeyShareExtensionTest extends ExtensionTest {
 	@Test
 	public void testGetBytesForServerHello() throws Exception {
 		KeyPair kp1 = ecKey(SECP256R1.name());
-		KeyShareExtension e = new KeyShareExtension(SERVER_HELLO, new KeyShareEntry(SECP256R1, kp1.getPublic()));
+		KeyShareExtension e = new KeyShareExtension(SERVER_HELLO, new KeyShareEntry(SECP256R1, kp1.getPublic(), false));
 		assertTrue(e.isKnown());
 		e.getBytes(buffer);
 		assertEquals(1, e.getEntries().length);
@@ -165,7 +181,7 @@ public class KeyShareExtensionTest extends ExtensionTest {
 	@Test(expected = IllegalArgumentException.class)
 	public void testGetBytesForServerHelloEx1() throws Exception {
 		KeyPair kp1 = ecKey(SECP256R1.name());
-		new KeyShareExtension(SERVER_HELLO, new KeyShareEntry(SECP256R1, kp1.getPublic()),new KeyShareEntry(SECP256R1, kp1.getPublic()));
+		new KeyShareExtension(SERVER_HELLO, new KeyShareEntry(SECP256R1, kp1.getPublic(), false),new KeyShareEntry(SECP256R1, kp1.getPublic(), false));
 	}	
 
 	@Test(expected = IllegalArgumentException.class)
@@ -246,7 +262,7 @@ public class KeyShareExtensionTest extends ExtensionTest {
 	@Test
 	public void testParseData() throws Exception {
 		KeyPair kp1 = ecKey(SECP256R1.name());
-		KeyShareExtension e = new KeyShareExtension(CLIENT_HELLO, new KeyShareEntry(SECP256R1, kp1.getPublic()));
+		KeyShareExtension e = new KeyShareExtension(CLIENT_HELLO, new KeyShareEntry(SECP256R1, kp1.getPublic(), true));
 		e.getBytes(buffer);
 		byte[] data = buffer();
 		KeyShareExtension e2 = (KeyShareExtension) KeyShareExtension.getParser().parse(HandshakeType.CLIENT_HELLO, array(data, 4), data[3]);
@@ -259,7 +275,7 @@ public class KeyShareExtensionTest extends ExtensionTest {
 		buffer.clear();
 		
 		KeyPair kp2 = ecKey(SECP384R1.name());
-		e = new KeyShareExtension(CLIENT_HELLO, new KeyShareEntry(SECP256R1, kp1.getPublic()),new KeyShareEntry(SECP384R1, kp2.getPublic()));
+		e = new KeyShareExtension(CLIENT_HELLO, new KeyShareEntry(SECP256R1, kp1.getPublic(), true),new KeyShareEntry(SECP384R1, kp2.getPublic(), true));
 		e.getBytes(buffer);
 		data = buffer();
 		e2 = (KeyShareExtension) KeyShareExtension.getParser().parse(HandshakeType.CLIENT_HELLO, array(data, 4), (int)data[3] & 0xff);
@@ -285,7 +301,7 @@ public class KeyShareExtensionTest extends ExtensionTest {
 		buffer.clear();
 
 		KeyPair kp3 = ecKey(SECP521R1.name());
-		e = new KeyShareExtension(SERVER_HELLO, new KeyShareEntry(SECP521R1, kp3.getPublic()));
+		e = new KeyShareExtension(SERVER_HELLO, new KeyShareEntry(SECP521R1, kp3.getPublic(), false));
 		e.getBytes(buffer);
 		data = buffer();
 		e2 = (KeyShareExtension) KeyShareExtension.getParser().parse(HandshakeType.SERVER_HELLO, array(data, 4), (int)data[3] & 0xff);
@@ -318,7 +334,7 @@ public class KeyShareExtensionTest extends ExtensionTest {
 	@Test
 	public void testConsumeBytes() throws Exception {
 		KeyPair kp1 = ecKey(SECP256R1.name());
-		KeyShareExtension e = new KeyShareExtension(CLIENT_HELLO, new KeyShareEntry(SECP256R1, kp1.getPublic()));
+		KeyShareExtension e = new KeyShareExtension(CLIENT_HELLO, new KeyShareEntry(SECP256R1, kp1.getPublic(), true));
 		e.getBytes(buffer);
 		ByteBufferArray array = ByteBufferArray.wrap(array(buffer(),4));
 		KeyShareExtension.getParser().parse(HandshakeType.CLIENT_HELLO, array, (int)array.remaining());
@@ -326,7 +342,7 @@ public class KeyShareExtensionTest extends ExtensionTest {
 		buffer.clear();
 		
 		KeyPair kp2 = ecKey(SECP384R1.name());
-		e = new KeyShareExtension(CLIENT_HELLO, new KeyShareEntry(SECP256R1, kp1.getPublic()),new KeyShareEntry(SECP384R1, kp2.getPublic()));
+		e = new KeyShareExtension(CLIENT_HELLO, new KeyShareEntry(SECP256R1, kp1.getPublic(), true),new KeyShareEntry(SECP384R1, kp2.getPublic(), true));
 		e.getBytes(buffer);
 		array = ByteBufferArray.wrap(array(buffer(),4));
 		KeyShareExtension.getParser().parse(HandshakeType.CLIENT_HELLO, array, (int)array.remaining());
@@ -341,7 +357,7 @@ public class KeyShareExtensionTest extends ExtensionTest {
 		buffer.clear();
 
 		KeyPair kp3 = ecKey(SECP521R1.name());
-		e = new KeyShareExtension(SERVER_HELLO, new KeyShareEntry(SECP521R1, kp3.getPublic()));
+		e = new KeyShareExtension(SERVER_HELLO, new KeyShareEntry(SECP521R1, kp3.getPublic(), false));
 		e.getBytes(buffer);
 		array = ByteBufferArray.wrap(array(buffer(),4));
 		KeyShareExtension.getParser().parse(HandshakeType.SERVER_HELLO, array, (int)array.remaining());
@@ -392,7 +408,7 @@ public class KeyShareExtensionTest extends ExtensionTest {
 		assertFailure(array(bytes(0,6,0,0x17,0,2,0,0), 0), false, 8, ecUnexpectedSize);
 		
 		KeyPair kp1 = ecKey(SECP256R1.name());
-		KeyShareExtension e = new KeyShareExtension(CLIENT_HELLO, new KeyShareEntry(SECP256R1, kp1.getPublic()));
+		KeyShareExtension e = new KeyShareExtension(CLIENT_HELLO, new KeyShareEntry(SECP256R1, kp1.getPublic(), true));
 		e.getBytes(buffer);
 		byte[] data = buffer();
 		int len = data[3];
@@ -407,7 +423,7 @@ public class KeyShareExtensionTest extends ExtensionTest {
 		}
 		buffer.clear();
 		
-		e = new KeyShareExtension(SERVER_HELLO, new KeyShareEntry(SECP256R1, kp1.getPublic()));
+		e = new KeyShareExtension(SERVER_HELLO, new KeyShareEntry(SECP256R1, kp1.getPublic(), false));
 		e.getBytes(buffer);
 		data = buffer();
 		len = data[3];

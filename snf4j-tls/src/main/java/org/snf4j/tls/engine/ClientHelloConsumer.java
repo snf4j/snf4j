@@ -1,7 +1,7 @@
 /*
  * -------------------------------- MIT License --------------------------------
  * 
- * Copyright (c) 2022-2024 SNF4J contributors
+ * Copyright (c) 2022-2027 SNF4J contributors
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -60,6 +60,7 @@ import org.snf4j.tls.extension.EarlyDataExtension;
 import org.snf4j.tls.extension.ExtensionType;
 import org.snf4j.tls.extension.IExtension;
 import org.snf4j.tls.extension.IKeyShareExtension;
+import org.snf4j.tls.extension.INamedGroupSpec;
 import org.snf4j.tls.extension.IPreSharedKeyExtension;
 import org.snf4j.tls.extension.IPskKeyExchangeModesExtension;
 import org.snf4j.tls.extension.IServerNameExtension;
@@ -482,12 +483,15 @@ public class ClientHelloConsumer implements IHandshakeConsumer {
 		
 		@Override
 		void execute() throws Exception {
-			IKeyExchange keyExchange = namedGroup.spec().getKeyExchange();
-			KeyPair pair = keyExchange.generateKeyPair(secureRandom);
+			INamedGroupSpec spec = namedGroup.spec();
+			IKeyExchange keyExchange = spec.getKeyExchange();
+			PublicKey clientPublicKey = spec.generateKey(parsedKey);
+			KeyPair pair = keyExchange.generateKeyPair(clientPublicKey, secureRandom);
+			
 			publicKey = pair.getPublic();
 			secret = keyExchange.generateSecret(
 					pair.getPrivate(), 
-					namedGroup.spec().generateKey(parsedKey),
+					clientPublicKey,
 					secureRandom);
 			
 			byte[] random = new byte[32];
@@ -504,7 +508,7 @@ public class ClientHelloConsumer implements IHandshakeConsumer {
 					state.getVersion()));
 			extensions.add(new KeyShareExtension(
 					IKeyShareExtension.Mode.SERVER_HELLO, 
-					new KeyShareEntry(namedGroup, publicKey)));
+					new KeyShareEntry(namedGroup, publicKey, false)));
 			if (selectedIdentity >= 0) {
 				extensions.add(new PreSharedKeyExtension(selectedIdentity));
 			}

@@ -1,7 +1,7 @@
 /*
  * -------------------------------- MIT License --------------------------------
  * 
- * Copyright (c) 2022-2023 SNF4J contributors
+ * Copyright (c) 2022-2027 SNF4J contributors
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -72,7 +72,7 @@ public class DHNamedGroupSpecTest extends ExtensionTest {
 		KeyPair kp1 = DHKeyExchange.FFDHE2048.generateKeyPair(RANDOM);
 		spec.getData(buffer, kp1.getPublic());
 		byte[] data = buffer();
-		ParsedKey pk = spec.parse(ByteBufferArray.wrap(array(data, 0)), data.length);
+		ParsedKey pk = spec.parse(ByteBufferArray.wrap(array(data, 0)), data.length, true);
 		buffer.clear();
 		spec.getData(buffer, pk);
 		assertArrayEquals(data, buffer());
@@ -92,7 +92,8 @@ public class DHNamedGroupSpecTest extends ExtensionTest {
 	@Test
 	public void testGetDataLength() {
 		DHNamedGroupSpec spec = new DHNamedGroupSpec(DHKeyExchange.FFDHE2048);
-		assertEquals(256, spec.getDataLength());
+		assertEquals(256, spec.getDataLength(true));
+		assertEquals(256, spec.getDataLength(false));
 	}
 	
 	@Test
@@ -102,7 +103,7 @@ public class DHNamedGroupSpecTest extends ExtensionTest {
 		
 		spec.getData(buffer, kp1.getPublic());
 		byte[] data = buffer();
-		ParsedKey pk = spec.parse(ByteBufferArray.wrap(array(data,0)), data.length);
+		ParsedKey pk = spec.parse(ByteBufferArray.wrap(array(data,0)), data.length, true);
 		assertEquals(kp1.getPublic(), spec.generateKey(pk));
 		assertTrue(spec.isImplemented());
 	}
@@ -116,7 +117,7 @@ public class DHNamedGroupSpecTest extends ExtensionTest {
 		spec.getData(buffer, kp1.getPublic());
 		byte[] data = buffer();
 		Arrays.fill(data, (byte)0);
-		ParsedKey pk = spec.parse(ByteBufferArray.wrap(array(data,0)), data.length);
+		ParsedKey pk = spec.parse(ByteBufferArray.wrap(array(data,0)), data.length, true);
 		PublicKey k = spec.generateKey(pk);
 		try {
 			spec.getKeyExchange().generateSecret(kp2.getPrivate(), k, RANDOM);
@@ -124,7 +125,7 @@ public class DHNamedGroupSpecTest extends ExtensionTest {
 		} catch (InvalidKeyException e) {}
 
 		Arrays.fill(data, (byte)0xff);
-		pk = spec.parse(ByteBufferArray.wrap(array(data,0)), data.length);
+		pk = spec.parse(ByteBufferArray.wrap(array(data,0)), data.length, true);
 		k = spec.generateKey(pk);
 		try {
 			spec.getKeyExchange().generateSecret(kp2.getPrivate(), k, RANDOM);
@@ -134,7 +135,7 @@ public class DHNamedGroupSpecTest extends ExtensionTest {
 	
 	void assertFailure(DHNamedGroupSpec spec, byte[] data, int remaining, AlertDescription desc, String message) {
 		try {
-			ParsedKey key = spec.parse(ByteBufferArray.wrap(array(data,0)), remaining);
+			ParsedKey key = spec.parse(ByteBufferArray.wrap(array(data,0)), remaining, true);
 			spec.generateKey(key);
 			fail();
 		} catch (Alert e) {

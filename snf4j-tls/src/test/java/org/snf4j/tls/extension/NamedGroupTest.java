@@ -1,7 +1,7 @@
 /*
  * -------------------------------- MIT License --------------------------------
  * 
- * Copyright (c) 2022 SNF4J contributors
+ * Copyright (c) 2022-2027 SNF4J contributors
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -31,6 +31,7 @@ import org.junit.Test;
 import org.snf4j.tls.IntConstantTester;
 import org.snf4j.tls.crypto.IDHKeyExchange;
 import org.snf4j.tls.crypto.IECKeyExchange;
+import org.snf4j.tls.crypto.IMLKEMKeyExchange;
 import org.snf4j.tls.crypto.IXDHKeyExchange;
 
 public class NamedGroupTest {
@@ -45,7 +46,11 @@ public class NamedGroupTest {
 			"|" + "ffdhe3072(0x0101), " + 
 			"|" + "ffdhe4096(0x0102), " +
 			"|" + "ffdhe6144(0x0103), " + 
-			"|" + "ffdhe8192(0x0104),";
+			"|" + "ffdhe8192(0x0104), " +
+			"|" + "mlkem512(0x0200), " +
+			"|" + "mlkem768(0x0201), " +
+			"|" + "mlkem1024(0x0202),";
+
 	
 	@Test
 	public void testValues() throws Exception {
@@ -54,7 +59,7 @@ public class NamedGroupTest {
 			 
 	@Test
 	public void testOf() throws Exception {
-		new IntConstantTester<NamedGroup>(ENTRIES, NamedGroup.class, NamedGroup[].class).assertOf(0, 0x200);
+		new IntConstantTester<NamedGroup>(ENTRIES, NamedGroup.class, NamedGroup[].class).assertOf(0, 0x300);
 	}
 
 	@Test
@@ -99,6 +104,17 @@ public class NamedGroupTest {
 		
 		ex3 = (IXDHKeyExchange) NamedGroup.X448.spec().getKeyExchange();
 		assertEquals("X448", ex3.getAlgorithm());
+		
+		IMLKEMKeyExchange ex4;
+		
+		ex4 = (IMLKEMKeyExchange) NamedGroup.MLKEM512.spec().getKeyExchange();
+		assertEquals("ML-KEM-512", ex4.getAlgorithm());
+
+		ex4 = (IMLKEMKeyExchange) NamedGroup.MLKEM768.spec().getKeyExchange();
+		assertEquals("ML-KEM-768", ex4.getAlgorithm());
+
+		ex4 = (IMLKEMKeyExchange) NamedGroup.MLKEM1024.spec().getKeyExchange();
+		assertEquals("ML-KEM-1024", ex4.getAlgorithm());
 	}
 	
 }

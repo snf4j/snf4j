@@ -1,7 +1,7 @@
 /*
  * -------------------------------- MIT License --------------------------------
  * 
- * Copyright (c) 2023-2024 SNF4J contributors
+ * Copyright (c) 2023-2027 SNF4J contributors
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -92,12 +92,12 @@ public class EngineDefaultsTest {
 			}
 
 			@Override
-			public ParsedKey parse(ByteBufferArray srcs, int remaining) throws Alert {
+			public ParsedKey parse(ByteBufferArray srcs, int remaining, boolean client) throws Alert {
 				return null;
 			}
 
 			@Override
-			public int getDataLength() {
+			public int getDataLength(boolean client) {
 				return 0;
 			}
 

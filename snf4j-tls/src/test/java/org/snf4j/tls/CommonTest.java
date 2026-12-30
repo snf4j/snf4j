@@ -1,7 +1,7 @@
 /*
  * -------------------------------- MIT License --------------------------------
  * 
- * Copyright (c) 2022-2024 SNF4J contributors
+ * Copyright (c) 2022-2027 SNF4J contributors
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -73,6 +73,10 @@ public class CommonTest {
 	public static final boolean JAVA8_GEQ_U392;
 	
 	public static final boolean JAVA15;
+	
+	public static final boolean JAVA24;
+
+	public static final boolean JAVA25;
 
 	static {
 		double version = Double.parseDouble(System.getProperty("java.specification.version"));
@@ -82,6 +86,8 @@ public class CommonTest {
 		JAVA8_GEQ_U392 = JAVA8 && upd(longerVersion) >= 392;
 		JAVA11 = version >= 11.0;
 		JAVA15 = version >= 15.0;
+		JAVA24 = version >= 24.0;
+		JAVA25 = version >= 25.0;
 	}
 	
 	static int upd(String fullVersion) {

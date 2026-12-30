@@ -1,7 +1,7 @@
 /*
  * -------------------------------- MIT License --------------------------------
  * 
- * Copyright (c) 2022-2024 SNF4J contributors
+ * Copyright (c) 2022-2027 SNF4J contributors
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -387,7 +387,7 @@ public class HandshakeEngine implements IHandshakeEngine {
 			KeyShareEntry[] entries = new KeyShareEntry[offered];
 				
 			for (int i=0; i<offered; ++i) {
-				entries[i] = new KeyShareEntry(namedGroups[i], pairs[i].getPublic());
+				entries[i] = new KeyShareEntry(namedGroups[i], pairs[i].getPublic(), true);
 				state.addPrivateKey(namedGroups[i], pairs[i].getPrivate());
 			}
 			extensions.add(new KeyShareExtension(IKeyShareExtension.Mode.CLIENT_HELLO, entries));

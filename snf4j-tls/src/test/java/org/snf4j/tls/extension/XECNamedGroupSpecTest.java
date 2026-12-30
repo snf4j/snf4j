@@ -1,7 +1,7 @@
 /*
  * -------------------------------- MIT License --------------------------------
  * 
- * Copyright (c) 2022-2023 SNF4J contributors
+ * Copyright (c) 2022-2027 SNF4J contributors
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -57,7 +57,7 @@ public class XECNamedGroupSpecTest extends ExtensionTest {
 		KeyPair kp = spec.getKeyExchange().generateKeyPair(RANDOM);
 		spec.getData(buffer, kp.getPublic());
 		byte[] data = buffer();
-		ParsedKey pk = spec.parse(ByteBufferArray.wrap(array(data,0)), data.length);
+		ParsedKey pk = spec.parse(ByteBufferArray.wrap(array(data,0)), data.length, true);
 		assertEquals(kp.getPublic(),spec.generateKey(pk));
 		buffer.clear();
 		
@@ -65,7 +65,7 @@ public class XECNamedGroupSpecTest extends ExtensionTest {
 		kp = spec.getKeyExchange().generateKeyPair(RANDOM);
 		spec.getData(buffer, kp.getPublic());
 		data = buffer();
-		pk = spec.parse(ByteBufferArray.wrap(array(data,0)), data.length);
+		pk = spec.parse(ByteBufferArray.wrap(array(data,0)), data.length, true);
 		assertEquals(kp.getPublic(),spec.generateKey(pk));
 	}
 	
@@ -111,7 +111,7 @@ public class XECNamedGroupSpecTest extends ExtensionTest {
         kex.u = new BigInteger(1, bytes(32,(byte)1,(byte)2,(byte)3));
 		spec.getData(buffer, (PublicKey)null);
 		byte[] data = buffer();
-		ParsedKey pk = spec.parse(ByteBufferArray.wrap(array(data,0)), data.length);
+		ParsedKey pk = spec.parse(ByteBufferArray.wrap(array(data,0)), data.length, true);
 		buffer.clear();
 		spec.getData(buffer, pk);
 		assertArrayEquals(data, buffer());
@@ -141,7 +141,7 @@ public class XECNamedGroupSpecTest extends ExtensionTest {
 		
 		spec.getData(buffer, (PublicKey)null);
 		byte[] data = buffer();
-		ParsedKey pk = spec.parse(ByteBufferArray.wrap(array(data,0)), data.length);
+		ParsedKey pk = spec.parse(ByteBufferArray.wrap(array(data,0)), data.length, true);
 		TestPublicKey k = (TestPublicKey) spec.generateKey(pk);
 		assertEquals(kex.u, k.u);
 	}
@@ -154,8 +154,10 @@ public class XECNamedGroupSpecTest extends ExtensionTest {
 	
 	@Test
 	public void testGetDataLength() {
-		assertEquals(32, XECNamedGroupSpec.X25519.getDataLength());
-		assertEquals(56, XECNamedGroupSpec.X448.getDataLength());
+		assertEquals(32, XECNamedGroupSpec.X25519.getDataLength(true));
+		assertEquals(32, XECNamedGroupSpec.X25519.getDataLength(false));
+		assertEquals(56, XECNamedGroupSpec.X448.getDataLength(true));
+		assertEquals(56, XECNamedGroupSpec.X448.getDataLength(false));
 	}
 	
 	@Test
@@ -187,7 +189,7 @@ public class XECNamedGroupSpecTest extends ExtensionTest {
 	
 	void assertFailure(XECNamedGroupSpec spec, byte[] data, int remaining, AlertDescription desc, String message) {
 		try {
-			ParsedKey key = spec.parse(ByteBufferArray.wrap(array(data,0)), remaining);
+			ParsedKey key = spec.parse(ByteBufferArray.wrap(array(data,0)), remaining, true);
 			spec.generateKey(key);
 			fail();
 		} catch (Alert e) {

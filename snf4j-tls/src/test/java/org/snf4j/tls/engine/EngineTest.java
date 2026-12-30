@@ -1,7 +1,7 @@
 /*
  * -------------------------------- MIT License --------------------------------
  * 
- * Copyright (c) 2022-2023 SNF4J contributors
+ * Copyright (c) 2022-2027 SNF4J contributors
  * 
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -102,9 +102,9 @@ public class EngineTest extends CommonTest {
 			ByteBuffer buffer = ByteBuffer.allocate(1000);
 			group.spec().getData(buffer, pair.getPublic());
 			buffer.flip();
-			ParsedKey parsedKey = group.spec().parse(ByteBufferArray.wrap(new ByteBuffer[] {buffer}), buffer.remaining());
+			ParsedKey parsedKey = group.spec().parse(ByteBufferArray.wrap(new ByteBuffer[] {buffer}), buffer.remaining(), true);
 			
-			entries.add(new KeyShareEntry(group, parsedKey));
+			entries.add(new KeyShareEntry(group, parsedKey, true));
 		}
 		return new KeyShareExtension(IKeyShareExtension.Mode.CLIENT_HELLO, entries.toArray(new KeyShareEntry[entries.size()]));
 	}
